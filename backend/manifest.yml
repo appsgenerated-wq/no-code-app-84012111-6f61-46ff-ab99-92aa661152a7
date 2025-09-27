@@ -1,0 +1,106 @@
+name: ChimpApp
+
+entities:
+  User:
+    authenticable: true
+    properties:
+      - name
+      - name: email
+        type: email
+      - name: role
+        type: choice
+        options:
+          values: [researcher, admin]
+        default: researcher
+    policies:
+      create:
+        - access: admin
+      read:
+        - access: restricted
+          allow: User
+          condition: self
+      update:
+        - access: restricted
+          allow: User
+          condition: self
+      delete:
+        - access: admin
+      signup:
+        - access: public
+
+  Chimp:
+    properties:
+      - name: name
+        type: string
+      - name: age
+        type: number
+      - name: gender
+        type: choice
+        options:
+          values: [male, female, unknown]
+        default: unknown
+      - name: bio
+        type: text
+      - name: photo
+        type: image
+        options:
+          sizes:
+            thumbnail:
+              width: 200
+              height: 200
+            large:
+              width: 800
+    belongsTo:
+      - name: registeredBy
+        entity: User
+    policies:
+      create:
+        - access: restricted
+          allow: User
+      read:
+        - access: public
+      update:
+        - access: restricted
+          allow: User
+          condition: self
+      delete:
+        - access: restricted
+          allow: User
+          condition: self
+
+  Sighting:
+    properties:
+      - name: notes
+        type: text
+      - name: sightedAt
+        type: timestamp
+      - name: location
+        type: location
+    belongsTo:
+      - name: chimp
+        entity: Chimp
+      - name: observer
+        entity: User
+    policies:
+      create:
+        - access: restricted
+          allow: User
+      read:
+        - access: public
+      update:
+        - access: restricted
+          allow: User
+          condition: self
+      delete:
+        - access: restricted
+          allow: User
+          condition: self
+
+
+# Health check endpoint for connection testing
+endpoints:
+  health:
+    path: /api/health
+    method: GET
+    policies: []
+    handler: healthCheck
